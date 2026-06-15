@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Plane Escape</title>
+
+<style>
+
+body{
+    margin:0;
+    background:#87CEEB;
+    font-family:Arial,sans-serif;
+}
+
+#game{
+    width:900px;
+    height:450px;
+    margin:20px auto;
+    border:3px solid black;
+    background:linear-gradient(#87CEEB,#dff6ff);
+    position:relative;
+    overflow:hidden;
+}
+
+#ground{
+    position:absolute;
+    bottom:0;
+    width:100%;
+    height:40px;
+    background:#3fa34d;
+}
+
+#plane{
+    position:absolute;
+    left:80px;
+    bottom:150px;
+    font-size:80px;
+    z-index:5;
+}
+
+#enemyPlane{
+    position:absolute;
+    left:1200px;
+    bottom:250px;
+    font-size:70px;
+    transform:scaleX(-1);
+    z-index:5;
+}
+
+.building{
+    position:absolute;
+    bottom:40px;
+    width:100px;
+    background:#666;
+    border:2px solid #333;
+}
+
+#score{
+    position:absolute;
+    top:10px;
+    right:20px;
+    font-size:32px;
+    font-weight:bold;
+}
+
+.cloud{
+    position:absolute;
+    font-size:50px;
+}
+
+#gameOver{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.8);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    color:white;
+    z-index:100;
+}
+
+#gameOver h1{
+    font-size:60px;
+    margin-bottom:10px;
+}
+
+#finalScore{
+    font-size:30px;
+}
+
+#replayBtn{
+    padding:15px 35px;
+    font-size:24px;
+    cursor:pointer;
+    border:none;
+    border-radius:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+    <div class="cloud" style="left:100px;top:40px;">☁️</div>
+    <div class="cloud" style="left:500px;top:70px;">☁️</div>
+    <div class="cloud" style="left:750px;top:30px;">☁️</div>
+
+    <div id="score">0</div>
+
+    <div id="plane">🛩️</div>
+
+    <div id="enemyPlane">🛩️</div>
+
+    <div id="building" class="building"></div>
+
+    <div id="ground"></div>
+
+    <div id="gameOver">
+        <h1>GAME OVER</h1>
+        <div id="finalScore"></div>
+        <br>
+        <button id="replayBtn">REPLAY</button>
+    </div>
+
+</div>
+
+<script>
+
+const plane = document.getElementById("plane");
+const enemyPlane = document.getElementById("enemyPlane");
+const building = document.getElementById("building");
+const scoreText = document.getElementById("score");
+
+const gameOverBox =
+document.getElementById("gameOver");
+
+const finalScore =
+document.getElementById("finalScore");
+
+const replayBtn =
+document.getElementById("replayBtn");
+
+let planeY = 150;
+let velocity = 0;
+
+let buildingX = 900;
+let buildingHeight = 170;
+
+let enemyX = 1200;
+let enemyY = 250;
+
+let score = 0;
+
+let running = true;
+
+function generateBuilding(){
+
+    buildingHeight =
+    Math.floor(Math.random()*120)+120;
+
+    building.style.height =
+    buildingHeight + "px";
+
+    buildingX = 900;
+}
+
+generateBuilding();
+
+document.addEventListener("click",()=>{
+
+    if(!running) return;
+
+    velocity = 14;
+
+});
+
+function endGame(){
+
+    running = false;
+
+    finalScore.innerHTML =
+    "Điểm của bạn: " + score;
+
+    gameOverBox.style.display =
+    "flex";
+}
+
+function resetGame(){
+
+    planeY = 150;
+    velocity = 0;
+
+    score = 0;
+
+    buildingX = 900;
+    enemyX = 1200;
+
+    enemyY = 250;
+
+    scoreText.innerHTML = "0";
+
+    gameOverBox.style.display =
+    "none";
+
+    generateBuilding();
+
+    running = true;
+
+    requestAnimationFrame(gameLoop);
+}
+
+replayBtn.addEventListener(
+"click",
+resetGame
+);
+
+function gameLoop(){
+
+    if(!running) return;
+
+    velocity -= 0.55;
+
+    planeY += velocity;
+
+    if(planeY < 0){
+
+        planeY = 0;
+        velocity = 0;
+    }
+
+    if(planeY > 360){
+
+        planeY = 360;
+    }
+
+    plane.style.bottom =
+    planeY + "px";
+
+    if(velocity > 0){
+
+        plane.style.transform =
+        "rotate(-15deg)";
+    }
+    else{
+
+        plane.style.transform =
+        "rotate(15deg)";
+    }
+
+    buildingX -= 6;
+
+    building.style.left =
+    buildingX + "px";
+
+    if(buildingX < -120){
+
+        score++;
+
+        scoreText.innerHTML =
+        score;
+
+        generateBuilding();
+    }
+
+    if(
+        buildingX < 170 &&
+        buildingX > 20 &&
+        planeY <
+        buildingHeight + 40
+    ){
+        endGame();
+        return;
+    }
+
+    enemyX -= 8;
+
+    enemyPlane.style.left =
+    enemyX + "px";
+
+    enemyPlane.style.bottom =
+    enemyY + "px";
+
+    if(enemyX < -120){
+
+        enemyX = 1100;
+
+        enemyY =
+        Math.floor(Math.random()*140)
+        +170;
+
+        score++;
+
+        scoreText.innerHTML =
+        score;
+    }
+
+    if(
+        enemyX < 180 &&
+        enemyX > 30 &&
+        Math.abs(
+            planeY - enemyY
+        ) < 60
+    ){
+        endGame();
+        return;
+    }
+
+    requestAnimationFrame(
+        gameLoop
+    );
+}
+
+gameLoop();
+
+</script>
+
+</body>
+</html>
